@@ -86,12 +86,31 @@ with cover colours), `pad2`, `categoriesInUse` (tabs, counts) and `issueNo`
 
 `src/_data/site.json` -> `cardCovers`:
 
-- `"colour"` (default) — flat per-category colour block with the category name
-  in italic serif, exactly as the design templates specify.
-- `"photo"` — the post's own `thumbnail` behind an ink scrim, same anatomy.
+- `"photo"` (current) — the post's `thumbnail` behind an ink scrim, with the
+  Nº and category name in white over it.
+- `"colour"` — flat per-category colour block, as the original design
+  templates specify.
 
 One value changes every card on `/blog/`, the category pages and the featured
-card. Article pages always show the post's image regardless.
+card. Article pages always show the post's image either way.
+
+### Card thumbnails are generated, not the originals
+
+Post thumbnails are full-size (several are 3–8 MB; `src/images` is ~55 MB).
+`src/_data/cardImages.js` uses `@11ty/eleventy-img` to build 400w/800w WebP +
+JPEG derivatives into `_site/img/` at build time and hands the card macros a
+map keyed by the original path. The whole archive's card images come to ~1.5 MB
+instead of ~55 MB.
+
+It runs as a global data file so it resolves before templates render and the
+card macros stay synchronous — Nunjucks macros cannot await, so an async
+shortcode would not work here.
+
+The featured card's image is `loading="eager"` with `fetchpriority="high"`
+(it is the LCP element); every other card is `loading="lazy"`.
+
+Note `@11ty/eleventy-img` v7 is ESM with an interop default export, so it is
+required as `require("@11ty/eleventy-img").default`.
 
 ## Adding a category
 
@@ -116,3 +135,7 @@ Three places, or the CMS and the site disagree:
 - Images are unoptimised: `src/images` is ~49 MB, several JPEGs over 3 MB
   (`casino.jpg` 7.9 MB, `mining.jpg` 6.6 MB). They ship full-size to visitors.
 - `.git` is ~51 MB, largely those images in history.
+- **`netlify.toml` pins `NODE_VERSION = "22"`** — `@11ty/eleventy-img` v7
+  requires Node >= 22. Lowering it breaks the build.
+- Article hero images still load the full-size original; only card
+  thumbnails go through the resize pipeline.

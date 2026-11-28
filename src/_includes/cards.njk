@@ -7,15 +7,20 @@
   Switch the single value in src/_data/site.json to change every card.
 #}
 
-{% macro coverFace(post, cat, no, covers, big) %}
+{% macro coverFace(post, cat, no, covers, big, cardImages) %}
   {%- set h = "360px" if big else "190px" -%}
   {%- set pad = "32px" if big else "20px 22px" -%}
   {%- set catSize = "64px" if big else "34px" -%}
-  {%- if covers == "photo" and post.data.thumbnail -%}
-    {%- set shade = "linear-gradient(180deg, rgba(30,24,48,0.55) 0%, rgba(30,24,48,0.10) 38%, rgba(30,24,48,0.70) 100%)" -%}
-    <div style="{% if big %}flex: 1 1 480px; min-height: {{ h }}; border-right: 2px solid #1E1830;{% else %}height: {{ h }}; border-bottom: 2px solid #1E1830;{% endif %} padding: {{ pad }}; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative; background-image: {{ shade }}, url('{{ post.data.thumbnail }}'); background-size: cover; background-position: center">
-      <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: {{ '12px' if big else '11px' }}; letter-spacing: 0.1em; text-transform: uppercase; color: #FFFFFF">N&ordm; {{ no }}</span>
-      <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: {{ catSize }}; line-height: 1; color: #FFFFFF">{{ cat.name }}</span>
+  {%- set img = cardImages[post.data.thumbnail] if cardImages else none -%}
+  {%- if covers == "photo" and img -%}
+    <div style="{% if big %}flex: 1 1 480px; min-height: {{ h }}; border-right: 2px solid #1E1830;{% else %}height: {{ h }}; border-bottom: 2px solid #1E1830;{% endif %} padding: {{ pad }}; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative; overflow: hidden; background: {{ cat.cover }}">
+      <picture>
+        <source type="image/webp" srcset="{{ img.webpSrcset }}" sizes="{{ '(max-width: 900px) 100vw, 480px' if big else '(max-width: 900px) 100vw, 400px' }}">
+        <img src="{{ img.src }}" srcset="{{ img.srcset }}" sizes="{{ '(max-width: 900px) 100vw, 480px' if big else '(max-width: 900px) 100vw, 400px' }}" alt="" aria-hidden="true" loading="{{ 'eager' if big else 'lazy' }}"{% if big %} fetchpriority="high"{% endif %} decoding="async" width="{{ img.width }}" height="{{ img.height }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+      </picture>
+      <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,24,48,0.58) 0%, rgba(30,24,48,0.12) 40%, rgba(30,24,48,0.78) 100%)"></span>
+      <span style="position: relative; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: {{ '12px' if big else '11px' }}; letter-spacing: 0.1em; text-transform: uppercase; color: #FFFFFF">N&ordm; {{ no }}</span>
+      <span style="position: relative; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: {{ catSize }}; line-height: 1; color: #FFFFFF">{{ cat.name }}</span>
     </div>
   {%- else -%}
     <div style="{% if big %}flex: 1 1 480px; min-height: {{ h }}; border-right: 2px solid #1E1830;{% else %}height: {{ h }}; border-bottom: 2px solid #1E1830;{% endif %} background: {{ cat.cover }}; padding: {{ pad }}; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative">
@@ -25,10 +30,10 @@
   {%- endif -%}
 {% endmacro %}
 
-{% macro articleCard(post, categories, no, covers) %}
+{% macro articleCard(post, categories, no, covers, cardImages) %}
   {%- set cat = post.data.category | categoryMeta(categories) -%}
   <a href="{{ post.url }}" data-cat="{{ cat.name }}" class="lb-card" style="display: flex; flex-direction: column; border: 2px solid #1E1830; border-radius: 20px; overflow: hidden; text-decoration: none; background: #FFFFFF; box-shadow: 5px 5px 0 #1E1830">
-    {{ coverFace(post, cat, no, covers, false) }}
+    {{ coverFace(post, cat, no, covers, false, cardImages) }}
     <div style="padding: 22px; display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
         <span style="font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1.5px solid #1E1830; background: {{ cat.tagBg }}">{{ cat.name }}</span>
@@ -41,11 +46,11 @@
   </a>
 {% endmacro %}
 
-{% macro featuredCard(post, categories, no, covers) %}
+{% macro featuredCard(post, categories, no, covers, cardImages) %}
   {%- set cat = post.data.category | categoryMeta(categories) -%}
   <section aria-label="Latest letter" style="padding: 112px 0 24px">
     <a href="{{ post.url }}" style="display: flex; flex-wrap: wrap; border: 2px solid #1E1830; border-radius: 24px; overflow: hidden; text-decoration: none; background: #FFFFFF; box-shadow: 8px 8px 0 #1E1830">
-      {{ coverFace(post, cat, no, covers, true) }}
+      {{ coverFace(post, cat, no, covers, true, cardImages) }}
       <div style="flex: 1 1 420px; padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 18px; box-sizing: border-box">
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
           <span style="font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: #FFE066; border: 1.5px solid #1E1830">Latest letter</span>

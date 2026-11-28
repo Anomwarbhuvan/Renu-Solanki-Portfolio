@@ -25,7 +25,7 @@ pageOverflow: clip
 <!-- FEATURED -->
 <div id="featured">
 {%- if posts.length -%}
-{{ featuredCard(posts[0], categories, total | pad2, site.cardCovers) }}
+{{ featuredCard(posts[0], categories, total | pad2, site.cardCovers, cardImages) }}
 {%- endif -%}
 </div>
 
@@ -58,7 +58,7 @@ pageOverflow: clip
     the "All" tab is active, because it already appears as the featured card
     above; on a category tab it shows normally. -#}
 {%- for post in posts %}
-{{ articleCard(post, categories, (total - loop.index0) | pad2, site.cardCovers) }}
+{{ articleCard(post, categories, (total - loop.index0) | pad2, site.cardCovers, cardImages) }}
 {%- endfor %}
 </div>
 <div id="more-wrap">
