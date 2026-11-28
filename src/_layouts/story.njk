@@ -1,59 +1,65 @@
 ---
 layout: base.njk
 ---
+{%- set allStories = collections.blogs | reverse -%}
+{%- set prevStory = allStories | getPrevStory(page.url) -%}
+{%- set nextStory = allStories | getNextStory(page.url) -%}
+{%- set cat = category | categoryMeta(categories) -%}
+{%- set no = page.url | issueNo(collections.blogs) | pad2 -%}
 
-{% set allStories = collections.blogs | reverse %}
-{% set prevStory = allStories | getPrevStory(page.url) %}
-{% set nextStory = allStories | getNextStory(page.url) %}
-
-<div class="story-page">
-
-  <div class="story-page-header">
-    <div class="story-page-meta">
-      {{ category | categoryLabel(categories) }}
-      {% if subcategory %}&middot; {{ subcategory }}{% endif %}
-      &middot; {{ date | dateFormat }}
-    </div>
-    <h1 class="story-page-title">{{ title }}</h1>
-    {% if subtitle %}<p class="story-page-subtitle">{{ subtitle }}</p>{% endif %}
+<!-- ARTICLE HEAD -->
+<section style="background: #C4B1FF; border-bottom: 2px solid #1E1830; position: relative">
+<svg class="bf-float" viewBox="0 0 40 32" width="30" height="24" aria-hidden="true" style="position: absolute; right: 7%; top: 56px; transform: rotate(-14deg); animation-delay: 0.4s; overflow: visible"><g class="bf-l" style="animation-delay: 0.4s"><path d="M20 14 C14 2 2 0 3 9 C4 15 12 16 20 15 Z" fill="#FFE066" stroke="#1E1830" stroke-width="1.6" stroke-linejoin="round"></path><path d="M20 16 C13 17 7 22 9 28 C12 31 18 24 20 17 Z" fill="#FFE066" stroke="#1E1830" stroke-width="1.6" stroke-linejoin="round"></path></g><g class="bf-r" style="animation-delay: 0.4s"><path d="M20 14 C26 2 38 0 37 9 C36 15 28 16 20 15 Z" fill="#FFE066" stroke="#1E1830" stroke-width="1.6" stroke-linejoin="round"></path><path d="M20 16 C27 17 33 22 31 28 C28 31 22 24 20 17 Z" fill="#FFE066" stroke="#1E1830" stroke-width="1.6" stroke-linejoin="round"></path></g><path d="M20 9 L20 25" stroke="#1E1830" stroke-width="2.4" stroke-linecap="round" fill="none"></path><path d="M20 10 C19 6 17 4 15 3 M20 10 C21 6 23 4 25 3" stroke="#1E1830" stroke-width="1.3" stroke-linecap="round" fill="none"></path></svg>
+<div style="max-width: 900px; margin: 0 auto; padding: 96px 40px 72px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase">N&ordm; {{ no }}</span>
+    <a href="/blog/{{ cat.slug }}/" style="font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #1E1830; background: {{ cat.tagBg }}; text-decoration: none">{{ cat.name }}</a>
+    {%- if subcategory %}
+    <span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #1E1830; background: #FFFFFF">{{ subcategory | subcategoryLabel(categories) }}</span>
+    {%- endif %}
+    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #4C4560">{{ date | dateFormat }}</span>
   </div>
-
-  <div class="story-page-hero">
-    {% if thumbnail %}
-      <img src="{{ thumbnail }}" alt="{{ title }}" class="story-page-hero-img">
-    {% else %}
-      <div class="story-thumb story-thumb-gradient-{{ gradient | default("1") }}">
-        <span class="story-thumb-icon">{{ icon | default("✍️") }}</span>
-      </div>
-    {% endif %}
-  </div>
-
-  <div class="story-page-content">
-    {{ content | safe }}
-  </div>
-
-  <div class="story-nav">
-    {% if prevStory %}
-      <a href="{{ prevStory.url }}" class="story-nav-link">
-        <span class="story-nav-label">Previous Blog</span>
-        <span class="story-nav-title">{{ prevStory.data.title }}</span>
-      </a>
-    {% else %}
-      <div></div>
-    {% endif %}
-
-    {% if nextStory %}
-      <a href="{{ nextStory.url }}" class="story-nav-link next">
-        <span class="story-nav-label">Next Blog</span>
-        <span class="story-nav-title">{{ nextStory.data.title }}</span>
-      </a>
-    {% else %}
-      <div></div>
-    {% endif %}
-  </div>
-
-  <div style="text-align: center; margin-bottom: 48px;">
-    <a href="/blog/" class="story-back-link">&larr; Back to All Blogs</a>
-  </div>
-
+  <h1 style="margin: 0; font-weight: 800; font-size: clamp(38px, 5.2vw, 68px); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance">{{ title }}</h1>
+  {%- if subtitle %}
+  <p style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 24px; line-height: 1.35; color: #1E1830">{{ subtitle }}</p>
+  {%- endif %}
 </div>
+</section>
+
+<!-- HERO IMAGE -->
+{%- if thumbnail %}
+<div style="background: #C4B1FF">
+  <div style="max-width: 980px; margin: 0 auto; padding: 0 40px; transform: translateY(40px)">
+    <img src="{{ thumbnail }}" alt="{{ title }}" loading="eager" style="display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid #1E1830; border-radius: 16px; box-shadow: 8px 8px 0 #1E1830; background: #FFFFFF">
+  </div>
+</div>
+<div style="height: 40px"></div>
+{%- endif %}
+
+<!-- BODY -->
+<article class="article-body">
+{{ content | safe }}
+</article>
+
+<!-- PREV / NEXT -->
+<section style="max-width: 1080px; margin: 0 auto; padding: 0 40px 112px">
+<div style="border-top: 1.5px dashed #1E1830; padding-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px">
+  {%- if prevStory %}
+  <a href="{{ prevStory.url }}" style="display: flex; flex-direction: column; gap: 8px; padding: 24px 26px; border: 2px solid #1E1830; border-radius: 20px; box-shadow: 5px 5px 0 #1E1830; background: #FFFFFF; text-decoration: none">
+    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #4C4560">&larr; Previous letter</span>
+    <span style="font-weight: 800; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em">{{ prevStory.data.title }}</span>
+  </a>
+  {%- else %}<div></div>{%- endif %}
+
+  {%- if nextStory %}
+  <a href="{{ nextStory.url }}" style="display: flex; flex-direction: column; gap: 8px; padding: 24px 26px; border: 2px solid #1E1830; border-radius: 20px; box-shadow: 5px 5px 0 #1E1830; background: #FFE066; text-decoration: none; text-align: right">
+    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #4C4560">Next letter &rarr;</span>
+    <span style="font-weight: 800; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em">{{ nextStory.data.title }}</span>
+  </a>
+  {%- else %}<div></div>{%- endif %}
+</div>
+
+<div style="display: flex; justify-content: center; padding-top: 48px">
+  <a href="/blog/" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 999px; border: 2px solid #1E1830; background: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px">&larr; All letters</a>
+</div>
+</section>

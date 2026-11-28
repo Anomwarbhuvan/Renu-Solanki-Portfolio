@@ -1,0 +1,61 @@
+{#
+  Article card + featured card.
+
+  site.cardCovers controls the cover block:
+    "colour" — flat per-category colour (the design templates, default)
+    "photo"  — the post's own thumbnail behind an ink scrim
+  Switch the single value in src/_data/site.json to change every card.
+#}
+
+{% macro coverFace(post, cat, no, covers, big) %}
+  {%- set h = "360px" if big else "190px" -%}
+  {%- set pad = "32px" if big else "20px 22px" -%}
+  {%- set catSize = "64px" if big else "34px" -%}
+  {%- if covers == "photo" and post.data.thumbnail -%}
+    {%- set shade = "linear-gradient(180deg, rgba(30,24,48,0.55) 0%, rgba(30,24,48,0.10) 38%, rgba(30,24,48,0.70) 100%)" -%}
+    <div style="{% if big %}flex: 1 1 480px; min-height: {{ h }}; border-right: 2px solid #1E1830;{% else %}height: {{ h }}; border-bottom: 2px solid #1E1830;{% endif %} padding: {{ pad }}; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative; background-image: {{ shade }}, url('{{ post.data.thumbnail }}'); background-size: cover; background-position: center">
+      <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: {{ '12px' if big else '11px' }}; letter-spacing: 0.1em; text-transform: uppercase; color: #FFFFFF">N&ordm; {{ no }}</span>
+      <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: {{ catSize }}; line-height: 1; color: #FFFFFF">{{ cat.name }}</span>
+    </div>
+  {%- else -%}
+    <div style="{% if big %}flex: 1 1 480px; min-height: {{ h }}; border-right: 2px solid #1E1830;{% else %}height: {{ h }}; border-bottom: 2px solid #1E1830;{% endif %} background: {{ cat.cover }}; padding: {{ pad }}; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative">
+      <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: {{ '12px' if big else '11px' }}; letter-spacing: 0.1em; text-transform: uppercase; color: {{ cat.coverColor }}">N&ordm; {{ no }}</span>
+      <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: {{ catSize }}; line-height: 1; color: {{ cat.coverColor }}">{{ cat.name }}</span>
+    </div>
+  {%- endif -%}
+{% endmacro %}
+
+{% macro articleCard(post, categories, no, covers) %}
+  {%- set cat = post.data.category | categoryMeta(categories) -%}
+  <a href="{{ post.url }}" data-cat="{{ cat.name }}" class="lb-card" style="display: flex; flex-direction: column; border: 2px solid #1E1830; border-radius: 20px; overflow: hidden; text-decoration: none; background: #FFFFFF; box-shadow: 5px 5px 0 #1E1830">
+    {{ coverFace(post, cat, no, covers, false) }}
+    <div style="padding: 22px; display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+        <span style="font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1.5px solid #1E1830; background: {{ cat.tagBg }}">{{ cat.name }}</span>
+        <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #4C4560">{{ post.data.date | dateFormat }}</span>
+      </div>
+      <h3 style="margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance">{{ post.data.title }}</h3>
+      <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4C4560; flex-grow: 1">{{ post.data.excerpt }}</p>
+      <span style="font-weight: 800; font-size: 15px; padding-top: 6px">Read blog &rarr;</span>
+    </div>
+  </a>
+{% endmacro %}
+
+{% macro featuredCard(post, categories, no, covers) %}
+  {%- set cat = post.data.category | categoryMeta(categories) -%}
+  <section aria-label="Latest letter" style="padding: 112px 0 24px">
+    <a href="{{ post.url }}" style="display: flex; flex-wrap: wrap; border: 2px solid #1E1830; border-radius: 24px; overflow: hidden; text-decoration: none; background: #FFFFFF; box-shadow: 8px 8px 0 #1E1830">
+      {{ coverFace(post, cat, no, covers, true) }}
+      <div style="flex: 1 1 420px; padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 18px; box-sizing: border-box">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <span style="font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: #FFE066; border: 1.5px solid #1E1830">Latest letter</span>
+          <span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #1E1830">{{ cat.name }}</span>
+          <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #4C4560">{{ post.data.date | dateFormat }}</span>
+        </div>
+        <h2 style="margin: 0; font-weight: 800; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance">{{ post.data.title }}</h2>
+        <p style="margin: 0; font-size: 18px; line-height: 1.6; color: #4C4560">{{ post.data.excerpt }}</p>
+        <span style="font-weight: 800; font-size: 16px">Read blog &rarr;</span>
+      </div>
+    </a>
+  </section>
+{% endmacro %}
