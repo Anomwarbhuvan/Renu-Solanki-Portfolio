@@ -95,6 +95,55 @@ module.exports = function (eleventyConfig) {
     return i === -1 ? 0 : i + 1;
   });
 
+  // --- External links open in a new tab ---------------------------------
+  //
+  // Applied as an output transform rather than hand-edited into templates, so
+  // it also covers links inside post markdown written through the CMS — an
+  // editor adding a link in Decap gets this for free.
+  //
+  // mailto: and tel: are deliberately untouched: handing those to a new tab
+  // just leaves a blank one behind.
+  const SITE_HOST = "lettersbyteller.netlify.app";
+
+  eleventyConfig.addTransform("externalLinksNewTab", function (content) {
+    const out = this.page && this.page.outputPath;
+    if (!out || !out.endsWith(".html")) return content;
+
+    return content.replace(
+      /<a\s([^>]*?)href="(https?:\/\/[^"]+)"([^>]*)>/gi,
+      (match, before, href, after) => {
+        const attrs = before + after;
+
+        // leave anything that already declares a target alone
+        if (/\btarget\s*=/i.test(attrs)) return match;
+
+        let host;
+        try {
+          host = new URL(href).hostname.replace(/^www\./, "");
+        } catch (e) {
+          return match;
+        }
+        if (host === SITE_HOST) return match;
+
+        // merge into an existing rel rather than adding a second one
+        const relMatch = attrs.match(/\brel="([^"]*)"/i);
+        if (relMatch) {
+          const tokens = new Set(relMatch[1].split(/\s+/).filter(Boolean));
+          tokens.add("noopener");
+          tokens.add("noreferrer");
+          const merged = Array.from(tokens).join(" ");
+          return match
+            .replace(/\brel="[^"]*"/i, `rel="${merged}"`)
+            .replace(/<a\s/i, '<a target="_blank" ');
+        }
+        return match.replace(
+          /<a\s/i,
+          '<a target="_blank" rel="noopener noreferrer" '
+        );
+      }
+    );
+  });
+
   return {
     templateFormats: ["njk", "md", "html"],
     markdownTemplateEngine: "njk",

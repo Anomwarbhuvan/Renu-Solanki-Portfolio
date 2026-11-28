@@ -112,6 +112,23 @@ The featured card's image is `loading="eager"` with `fetchpriority="high"`
 Note `@11ty/eleventy-img` v7 is ESM with an interop default export, so it is
 required as `require("@11ty/eleventy-img").default`.
 
+## External links
+
+An Eleventy output transform (`externalLinksNewTab` in `.eleventy.js`) adds
+`target="_blank" rel="noopener noreferrer"` to every `http(s)` link whose host
+isn't `lettersbyteller.netlify.app`.
+
+It runs on rendered HTML rather than being written into the templates, so it
+also covers links inside post markdown — an editor adding a link in Decap gets
+it automatically, with nothing to remember.
+
+`mailto:` and `tel:` are deliberately skipped (a new tab for those just leaves
+a blank one behind), as are internal links and any anchor that already sets its
+own `target`. An existing `rel` is merged, not replaced.
+
+If the site moves to a custom domain, update `SITE_HOST` in `.eleventy.js` or
+the site's own absolute links will start opening in new tabs.
+
 ## Adding a category
 
 Three places, or the CMS and the site disagree:
